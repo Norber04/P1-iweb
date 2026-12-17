@@ -1,35 +1,124 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+import CONFIG from "./config/config.js";
+import Resultados from "./Resultados.jsx";
+import Tile from "./Tile.jsx";
+import mockTile from "./assets/mocktile.png";
+import { mock1 } from "./constants/mock.js";
+import { latLonATile } from "./utils/osm.js";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [latitud, setLatitud] = useState(CONFIG.default_lat);
+  const [longitud, setLongitud] = useState(CONFIG.default_lon);
+  const [datos, setDatos] = useState(null);
+  const [tile_src, setTile_src] = useState(null);
+  const [descargarTile, setDescargarTile] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function buscar() {
+    const valores_validos = validar(latitud, longitud);
+
+    if (valores_validos) {
+      setDatos(null);
+      setTile_src(null);
+      setError(valores_validos);
+      return;
+    }
+    setError(null);
+
+    if (!descargarTile) {
+      setTile_src(null);
+    } else if (CONFIG.use_server === false) {
+      setTile_src(mockTile);
+    } else {
+      const { x, y } = latLonATile(
+        Number(latitud),
+        Number(longitud),
+        CONFIG.tile_zoom,
+      );
+      setTile_src(
+        `${CONFIG.tile_server_url}/${CONFIG.tile_zoom}/${x}/${y}.png`,
+      );
+    }
+
+    if (CONFIG.use_server === false) {
+      setDatos(mock1);
+      return;
+    }
+    try {
+      setError(null);
+
+      const url = `${CONFIG.server_url}?key=${CONFIG.api_key}&q=${latitud},${longitud}&days=${3}`;
+      const response = await fetch(url);
+
+      if (response.status === 200) {
+        const datosApi = await response.json();
+        setDatos(datosApi);
+      } else {
+        const datosError = await response.json();
+        setDatos(null);
+        setTile_src(null);
+        setError(`Error ${datosError.error.code}: ${datosError.error.message}`);
+      }
+    } catch (e) {
+      setDatos(null);
+      setTile_src(null);
+      setError("Error de conexion con el servidor");
+      console.log("error", e);
+    }
+  }
 
   return (
     <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <h2 id="titulo">El tiempo</h2>
+      <input
+        type="number"
+        id="latitud"
+        value={latitud}
+        onChange={(e) => setLatitud(e.target.value)}
+      />
+      <input
+        type="number"
+        id="longitud"
+        value={longitud}
+        onChange={(e) => setLongitud(e.target.value)}
+      />
+
+      <label>
+        <input
+          type="checkbox"
+          id="descargartile"
+          checked={descargarTile}
+          onChange={(e) => setDescargarTile(e.target.checked)}
+        />
+        Descargar tile osm
+      </label>
+
+      <button id="buscar" onClick={buscar}>
+        Buscar
+      </button>
+
+      {error && <div id="error">{error}</div>}
+
+      {tile_src && <Tile src={tile_src} />}
+      {datos && <Resultados numitems={CONFIG.num_items_show} datos={datos} />}
     </>
-  )
+  );
+
+  function validar(latitud, longitud) {
+    if (latitud === "" || isNaN(latitud) || latitud < -90 || latitud > 90) {
+      return "Error: la latitud dada no es valida";
+    }
+    if (
+      longitud === "" ||
+      isNaN(longitud) ||
+      longitud < -180 ||
+      longitud > 180
+    ) {
+      return "Error: la longitud dada no es valida";
+    }
+    return null;
+  }
 }
 
-export default App
+export default App;

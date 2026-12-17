@@ -1,42 +1,50 @@
 #root {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+#micabecera {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5rem;
+  background-color: #111;
+  padding: 1rem;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.milogo{
+  height: 64px;
+  width: auto;
+  object-fit: cover;
+  border-radius: 8px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+#mensaje{
+  margin: 0;
 }
 
-.card {
-  padding: 2em;
+#resultados > div {
+  display: inline-block;
+  margin: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #646cff;
+  border-radius: 8px;
 }
 
-.read-the-docs {
-  color: #888;
+#error {
+  color: #ff5555;
+  font-weight: 600;
 }
+
+#tileosm img {
+  max-width: 256px;
+  display: block;
+  margin: 0 auto;
+}
+
